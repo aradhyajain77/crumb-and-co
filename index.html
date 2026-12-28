@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#321b1d">
+  <meta name="description" content="Freshly baked cookies, made with love. Welcome to Crumb & Co.">
+  <title>CRUMB &amp; CO. — Cookies Made With Love</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- DREAMY INTRO OPENER -->
+  <div class="intro-opener" id="introOpener" role="dialog" aria-label="Welcome to Crumb and Co.">
+    <div class="opener-particles" id="openerParticles" aria-hidden="true"></div>
+    <div class="opener-aurora" aria-hidden="true"></div>
+
+    <div class="opener-content">
+      <p class="opener-eyebrow">✦ A SWEET LITTLE WORLD ✦</p>
+      <h1 class="opener-logo">crumb<span>&amp;</span>co.</h1>
+      <p class="opener-tagline">Freshly baked moments, made with a little magic.</p>
+      <button type="button" class="opener-enter-btn" id="openBakeryBtn">
+        Enter Crumb &amp; Co. ♡
+      </button>
+    </div>
+
+    <div class="opener-wash" aria-hidden="true"></div>
+  </div>
+
+  <!-- CUSTOM CURSOR -->
+  <div class="custom-cursor" id="customCursor" aria-hidden="true"></div>
+
+  <!-- NAVIGATION -->
+  <header class="navbar">
+    <a href="#" class="logo">crumb<span>&amp;</span>co.</a>
+
+    <nav class="nav-links">
+      <a href="#cookies">Our cookies</a>
+      <a href="#story">Our story</a>
+      <a href="#box">Build a box</a>
+    </nav>
+
+    <button type="button" class="cart-button" id="openCart">
+      Your bag <span id="cartCount">0</span>
+    </button>
+
+    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+  </header>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-top">
+        <span class="pill">FRESHLY BAKED, ALWAYS</span>
+        <p>GOOD THINGS TAKE A LITTLE DOUGH.</p>
+      </div>
+
+      <div class="hero-content">
+        <h1>
+          Life is short.<br>
+          <span>Eat the cookie.</span>
+        </h1>
+
+        <p class="hero-description">
+          Big cookies. Little moments. A whole lot of happiness.
+          Baked fresh and delivered with love.
+        </p>
+
+        <a href="#cookies" class="primary-btn">GET YOUR COOKIE FIX ↗</a>
+
+        <div class="hero-hooks" aria-label="Highlights">
+          <a href="#custom-box-6" class="hook-pill">
+            <span>🎁 Custom 6-Box</span>
+            <small>Gift wraps &amp; stamps</small>
+          </a>
+          <a href="#surpriseWheelCard" class="hook-pill">
+            <span>🎡 Spin Wheel</span>
+            <small>Unlock promo codes</small>
+          </a>
+          <a href="#cookies" class="hook-pill">
+            <span>🔥 9 Flavours</span>
+            <small>Warm-up guides inside</small>
+          </a>
+        </div>
+
+        <div class="hero-cookie">
+          <img src="images/Dark%20Chocolate.png" alt="Rich double chocolate cookies">
+          <span class="floating-note">100% happiness<br>in every bite ♡</span>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <span>BAKED WITH LOVE ♡</span>
+        <span>MADE FOR YOUR HAPPY DAYS</span>
+      </div>
+    </section>
+
+    <!-- INTRO -->
+    <section class="intro section-padding">
+      <span class="pill">A LITTLE ABOUT US</span>
+      <h2>Not just cookies.<br><span>A whole mood.</span></h2>
+      <p>
+        From gooey centres to crispy edges, we believe every cookie
+        should feel like a little celebration.
+      </p>
+    </section>
+
+    <!-- ANIMATED MARQUEE -->
+    <section class="marquee">
+      <div class="marquee-track">
+        <span>FRESHLY BAKED ♡</span>
+        <span>MADE WITH LOVE ✳</span>
+        <span>COOKIE HEAVEN ♡</span>
+        <span>GOOD MOOD FOOD ✳</span>
+        <span>FRESHLY BAKED ♡</span>
+        <span>MADE WITH LOVE ✳</span>
+        <span>COOKIE HEAVEN ♡</span>
+        <span>GOOD MOOD FOOD ✳</span>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="products section-padding" id="cookies">
+      <div class="section-heading">
+        <div>
+          <span class="pill">THE GOOD STUFF</span>
+          <h2>Meet your <span>new favourites.</span></h2>
+        </div>
+        <p>Hover any cookie to see its glaze splash. Warning: You might fall in love.</p>
+      </div>
+
+      <div class="filter-bar" id="flavorFilters" role="tablist" aria-label="Filter cookies by mood">
+        <button type="button" class="filter-pill active" data-filter="all">All</button>
+        <button type="button" class="filter-pill" data-filter="choco">Chocolate</button>
+        <button type="button" class="filter-pill" data-filter="fruity">Fruity</button>
+        <button type="button" class="filter-pill" data-filter="nutty">Nutty</button>
+        <button type="button" class="filter-pill" data-filter="brew">Matcha &amp; Coffee</button>
+        <button type="button" class="repeat-order-btn" id="repeatLastOrderBtn" hidden>
+          ↻ Repeat Last Bag
+        </button>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <!-- BUILD A BOX -->
+    <section class="build-box section-padding" id="box">
+      <div class="box-image">
+        <img id="boxPreviewImg" src="images/MIX.png" alt="Assorted cookie box">
+        <img id="boxSplashImg" class="box-splash-overlay" src="images/mix%20splash%20without%20bg.png" alt="Cookie splash overlay">
+      </div>
+
+      <div class="box-content">
+        <span class="pill">YOUR BOX, YOUR RULES</span>
+        <h2>Good things<br>come in <span>boxes.</span></h2>
+        <p>Pick your favourites and preview the glaze splash before building your box.</p>
+
+        <div class="splash-switcher" id="splashSwitcher" role="tablist" aria-label="Splash presets">
+          <button type="button" class="splash-chip active" data-base="images/MIX.png" data-splash="images/mix%20splash%20without%20bg.png">Assorted Mix</button>
+          <button type="button" class="splash-chip" data-base="images/chocolate%20mix.png" data-splash="images/chocolate%20splash.png">Choco Splash</button>
+          <button type="button" class="splash-chip" data-base="images/Dark%20Chocolate.png" data-splash="images/dark%20chocolate%20splash.png">Dark Choc</button>
+          <button type="button" class="splash-chip" data-base="images/pista%20and%20rose.png" data-splash="images/pista%20splash.png">Pista</button>
+          <button type="button" class="splash-chip" data-base="images/Red%20Velvet.png" data-splash="images/red%20velvet%20splash.png">Red Velvet</button>
+          <button type="button" class="splash-chip" data-base="images/Strawberry.png" data-splash="images/strawberry%20splash.png">Strawberry</button>
+        </div>
+
+        <a href="#custom-box-6" class="primary-btn">PICK YOUR COOKIES ↗</a>
+      </div>
+    </section>
+
+    <!-- STORY -->
+    <section class="story section-padding" id="story">
+      <span class="pill">A LITTLE LOVE STORY</span>
+      <h2>Made with love.<br><span>Shared with joy.</span></h2>
+
+      <p>
+        We started with one simple idea: make cookies that turn
+        ordinary days into something special.
+      </p>
+
+      <div class="story-photo">
+        <div class="story-fan-deck" id="storyFanDeck">
+          <figure class="story-card story-card--back-left">
+            <img src="images/Strawberry.png" alt="Strawberry cream cookie">
+          </figure>
+          <figure class="story-card story-card--back-right">
+            <img src="images/Red%20Velvet.png" alt="Red velvet cookie">
+          </figure>
+          <figure class="story-card story-card--front">
+            <img src="images/dark%20chocolate%20splash.png" alt="Dark chocolate splash over freshly baked cookie">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 6-SLOT BUILD YOUR OWN BOX -->
+    <section class="interactive-suite section-padding" id="custom-box-6">
+      <div class="section-heading">
+        <div>
+          <span class="pill">6ER BIG COOKIE BOX</span>
+          <h2>Build your <span>6-cookie box.</span></h2>
+        </div>
+        <p>Drag on desktop or tap any cookie on mobile to fill all 6 slots.</p>
+      </div>
+
+      <div class="box-builder-layout">
+        <div class="cookie-palette" id="boxPalette"></div>
+
+        <div class="box-slots-panel">
+          <div class="slots-grid" id="sixSlotsGrid" aria-label="Six cookie compartments"></div>
+          <div class="balance-meter" id="boxBalanceMeter" aria-label="Box flavor balance"></div>
+
+          <div class="box-summary-bar">
+            <div>
+              <span id="slotCounter">0 / 6 filled</span>
+              <strong id="boxLivePrice">₹0</strong>
+            </div>
+            <div class="box-actions">
+              <button type="button" class="ghost-btn" id="clearBoxBtn">Clear</button>
+              <button type="button" class="ghost-btn" id="shareBoxBtn">Copy Box Link</button>
+              <button type="button" class="primary-btn" id="addBoxToCartBtn">ADD 6-BOX TO BAG ↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COOKIE PERSONALITY QUIZ + 3. SURPRISE WHEEL -->
+    <section class="games-grid section-padding" id="play-zone">
+      <article class="feature-card" id="personalityQuiz">
+        <span class="pill">01 · PERSONALITY MATCH</span>
+        <h2>Find your <span>cookie personality.</span></h2>
+
+        <div class="quiz-q">
+          <p>Base vibe?</p>
+          <div class="chip-row" data-q="base">
+            <button type="button" class="chip active" data-val="choco">Chocolate</button>
+            <button type="button" class="chip" data-val="vanilla">Vanilla / Fruity</button>
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <p>Texture?</p>
+          <div class="chip-row" data-q="texture">
+            <button type="button" class="chip active" data-val="soft">Soft &amp; gooey</button>
+            <button type="button" class="chip" data-val="crunchy">Crunchy / Nutty</button>
+          </div>
+        </div>
+
+        <div class="quiz-q">
+          <p>Sweetness?</p>
+          <div class="chip-row" data-q="sweet">
+            <button type="button" class="chip active" data-val="balanced">Balanced</button>
+            <button type="button" class="chip" data-val="extra">Extra chocolatey</button>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" id="findCookieBtn">FIND MY COOKIE!</button>
+        <div class="quiz-result" id="quizResult" hidden></div>
+      </article>
+
+      <article class="feature-card" id="surpriseWheelCard">
+        <span class="pill">02 · SURPRISE WHEEL</span>
+        <h2>Cookie <span>surprise wheel.</span></h2>
+        <p class="terms-note">
+          Optional &amp; honest terms: Discounts apply to demo subtotal only; no cash value.
+        </p>
+
+        <div class="wheel-wrap">
+          <div class="wheel-pointer" aria-hidden="true">▼</div>
+          <div class="wheel-disc" id="wheelDisc">
+            <span>CRUMB<br>PERKS</span>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn" id="spinWheelBtn">SPIN THE WHEEL</button>
+        <p class="wheel-outcome" id="wheelOutcome">Tap spin to reveal your perk.</p>
+      </article>
+    </section>
+
+    <!-- 4. PERSONALISED GIFT BOX -->
+    <section class="feature-card gift-builder section-padding" id="gift-box">
+      <span class="pill">03 · GIFTING</span>
+      <h2>Personalised <span>cookie gift box.</span></h2>
+
+      <div class="stamp-row" id="giftStamps">
+        <button type="button" class="chip active" data-msg="Happy Birthday! Enjoy something sweet ♡">Birthday</button>
+        <button type="button" class="chip" data-msg="Thank you for being so sweet ♡">Thank You</button>
+        <button type="button" class="chip" data-msg="Sorry! Bribe accepted in crumbs ♡">Sorry</button>
+        <button type="button" class="chip" data-msg="Midnight craving emergency solved.">Midnight</button>
+      </div>
+
+      <div class="gift-controls">
+        <div class="gift-card-preview full-span" aria-live="polite">
+          <span class="preview-badge">100% PURE VEG · PRINTED CARD</span>
+          <p class="preview-to" id="previewMeta">Blush Pink · Ribbon Sleeve</p>
+          <blockquote id="previewMessage">Happy Birthday! Enjoy something sweet ♡</blockquote>
+        </div>
+
+        <label>
+          Box colour
+          <select id="giftColor">
+            <option value="Blush Pink">Blush Pink</option>
+            <option value="Espresso Brown">Espresso Brown</option>
+            <option value="Warm Cream">Warm Cream</option>
+          </select>
+        </label>
+
+        <label>
+          Packaging style
+          <select id="giftWrap">
+            <option value="Ribbon Sleeve">Ribbon Sleeve</option>
+            <option value="Keep-Sake Tin">Keep-Sake Tin</option>
+            <option value="Eco Kraft Box">Eco Kraft Box</option>
+          </select>
+        </label>
+
+        <label class="full-span">
+          Gift message
+          <input type="text" id="giftMessage" maxlength="90" placeholder="Happy Birthday! Enjoy something sweet ♡">
+        </label>
+      </div>
+
+      <div class="gift-flavors" id="giftFlavors"></div>
+
+      <div class="box-summary-bar">
+        <strong id="giftPriceLabel">Gift Box: ₹699</strong>
+        <button type="button" class="primary-btn" id="addGiftBoxBtn">ADD GIFT BOX TO BAG ↗</button>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
+      <span class="pill">YOU DESERVE A TREAT</span>
+      <h2>Crumb on.<br>Be happy.</h2>
+      <a href="#cookies" class="primary-btn">SHOP THE GOOD STUFF ↗</a>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <a href="#" class="logo">crumb<span>&amp;</span>co.</a>
+    <p>Made with butter, sugar &amp; a little magic.</p>
+    <p>© 2026 Crumb &amp; Co.</p>
+  </footer>
+
+  <!-- CART DRAWER -->
+  <div class="cart-overlay" id="cartOverlay"></div>
+
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <h2>Your little bag ♡</h2>
+      <button type="button" id="closeCart" aria-label="Close cart">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <p class="empty-cart">Your bag is waiting for cookies!</p>
+    </div>
+
+    <div class="cart-footer">
+      <div class="cart-total">
+        <span>Total</span>
+        <strong id="cartTotal">₹0</strong>
+      </div>
+
+      <div class="promo-row" id="promoRow">
+        <input type="text" id="promoInput" placeholder="Promo code (e.g. CRUMB10)" aria-label="Promo code">
+        <button type="button" class="ghost-btn promo-apply-btn" id="applyPromoBtn">Apply</button>
+      </div>
+      <p class="nudge-text" id="cartNudge" hidden></p>
+
+      <button type="button" class="primary-btn checkout-btn" id="checkoutBtn">
+        CHECKOUT ↗
+      </button>
+    </div>
+  </aside>
+
+  <!-- CHECKOUT -->
+  <div class="checkout-modal" id="checkoutModal" aria-hidden="true">
+    <div class="checkout-card">
+      <button type="button" class="modal-close" id="closeCheckout" aria-label="Close checkout">✕</button>
+
+      <span class="pill">ALMOST THERE</span>
+      <h2>Let's get you<br><span>something sweet.</span></h2>
+
+      <form id="checkoutForm">
+        <input type="text" placeholder="Your name" required>
+        <input type="email" placeholder="Email address" required>
+        <input type="text" placeholder="Delivery address" required>
+
+        <label class="field-label" for="deliverySlot">
+          Delivery slot
+          <select id="deliverySlot">
+            <option value="Today Evening (5–8 PM)">Today Evening (5–8 PM)</option>
+            <option value="Tomorrow Morning (10 AM–1 PM)">Tomorrow Morning (10 AM–1 PM)</option>
+            <option value="Gift Surprise Window">Gift Surprise Window</option>
+          </select>
+        </label>
+
+        <label id="giftDateWrap" class="field-label" for="giftDeliveryDate" hidden>
+          Surprise delivery date
+          <input type="date" id="giftDeliveryDate">
+        </label>
+
+        <button class="primary-btn" type="submit">
+          PLACE DEMO ORDER ↗
+        </button>
+      </form>
+
+      <p class="demo-note">
+        Demo storefront only — no real payment is collected.
+      </p>
+    </div>
+  </div>
+
+  <!-- COOKIE QUICK INFO MODAL -->
+  <div class="checkout-modal" id="cookieInfoModal" aria-hidden="true">
+    <div class="checkout-card">
+      <button type="button" class="modal-close" id="closeCookieInfo" aria-label="Close cookie guide">✕</button>
+      <span class="pill" id="infoTag">FRESH BATCH</span>
+      <h2 id="infoTitle">Cookie</h2>
+      <p id="infoDesc" class="info-desc"></p>
+      <div class="bill-card" id="infoMetaBox"></div>
+      <button type="button" class="primary-btn" id="infoAddBtn">+ ADD TO BAG</button>
+    </div>
+  </div>
+
+  <!-- MOBILE STICKY BAG BAR -->
+  <div class="mobile-bag-bar" id="mobileBagBar" hidden>
+    <span id="mobileBagText">0 items · ₹0</span>
+    <button type="button" class="primary-btn" id="mobileBagOpen">VIEW BAG ↗</button>
+  </div>
+
+  <!-- ORDER RECEIPT MODAL -->
+  <div class="checkout-modal" id="receiptModal" aria-hidden="true">
+    <div class="checkout-card">
+      <button type="button" class="modal-close" id="closeReceipt" aria-label="Close receipt">✕</button>
+      <span class="pill">ORDER CONFIRMED</span>
+      <h2>Sweetness is<br><span>on the way.</span></h2>
+      <div class="bill-card" id="receiptBody"></div>
+      <div class="bill-card" id="orderHistoryBox"></div>
+      <div class="box-actions">
+        <button type="button" class="ghost-btn" id="whatsappOrderBtn">Share on WhatsApp</button>
+        <button type="button" class="ghost-btn" id="printReceiptBtn">Print Receipt</button>
+        <button type="button" class="primary-btn" id="doneReceiptBtn">DONE ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ANIMATION LIBRARIES -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- MAIN JAVASCRIPT -->
+  <script src="script.js"></script>
+
+</body>
+</html>
