@@ -1944,3 +1944,22 @@ body.opener-locked {
 @media (prefers-reduced-motion: reduce) {
   .intro-opener { display: none !important; }
 }
+/* Mobile fix for hero top pill & tagline */
+@media (max-width: 600px) {
+  .hero-top {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .hero-top .pill {
+    white-space: nowrap;
+  }
+
+  .hero-top p {
+    font-size: 9px;
+    letter-spacing: 1.6px;
+    margin: 0;
+  }
+}
