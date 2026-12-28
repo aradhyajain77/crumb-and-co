@@ -19,7 +19,7 @@ An interactive D2C cookie bakery website built with a warm editorial aesthetic, 
 - GSAP & ScrollTrigger
 
 ## Live Demo
-- *Add your Vercel URL here after deploying (e.g. `https://crumb-and-co.vercel.app`)*
+[Visit Crumb & Co.](https://crumb-and-co-alpha.vercel.app)
 
 ## Project Structure
 ```text
