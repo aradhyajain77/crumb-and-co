@@ -976,3 +976,4 @@ function initIntroOpener() {
     }, 1550);
   });
 }
+initIntroOpener();
