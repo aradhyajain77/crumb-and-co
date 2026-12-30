@@ -1963,3 +1963,22 @@ body.opener-locked {
     margin: 0;
   }
 }
+.addr-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.addr-grid select,
+.addr-grid input,
+#addrStreet {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(42, 20, 25, 0.16);
+  background: #fff;
+  font-family: inherit;
+  font-size: 14px;
+}
+@media (max-width: 520px) {
+  .addr-grid { grid-template-columns: 1fr; }
+}
