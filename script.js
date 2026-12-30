@@ -657,6 +657,8 @@ function initApp() {
       img: "images/MIX.png",
       meta: filled.map((c) => c.name).join(", ")
     });
+    boxSlots = Array(6).fill(null);
+    renderBoxBuilder();
     showToast("Custom 6-cookie box added to bag ♡", "success");
     openDrawer();
   });
@@ -703,6 +705,39 @@ function initApp() {
   };
   slotSelect?.addEventListener("change", syncSlotDate);
   syncSlotDate();
+  const INDIA_LOCATIONS = {
+  "Uttar Pradesh": ["Firozabad", "Agra", "Lucknow", "Noida", "Ghaziabad", "Kanpur", "Varanasi", "Mathura"],
+  "Delhi": ["Central Delhi", "South Delhi", "North Delhi", "East Delhi", "West Delhi", "New Delhi"],
+  "Maharashtra": ["Mumbai", "Mumbai Suburban", "Pune", "Thane", "Nagpur"],
+  "Karnataka": ["Bengaluru Urban", "Mysuru", "Mangaluru"],
+  "Haryana": ["Gurugram", "Faridabad", "Panipat"],
+  "Rajasthan": ["Jaipur", "Udaipur", "Jodhpur"],
+  "Gujarat": ["Ahmedabad", "Surat", "Vadodara"],
+};
+
+const addrState = $("addrState");
+const addrDistrict = $("addrDistrict");
+
+if (addrState && addrDistrict) {
+  Object.keys(INDIA_LOCATIONS).forEach((st) => {
+    const opt = document.createElement("option");
+    opt.value = st;
+    opt.textContent = st;
+    addrState.appendChild(opt);
+  });
+
+  addrState.addEventListener("change", () => {
+    const districts = INDIA_LOCATIONS[addrState.value] || [];
+    addrDistrict.innerHTML = `<option value="">Select District</option>`;
+    districts.forEach((dist) => {
+      const opt = document.createElement("option");
+      opt.value = dist;
+      opt.textContent = dist;
+      addrDistrict.appendChild(opt);
+    });
+    addrDistrict.disabled = districts.length === 0;
+  });
+}
 
   $("checkoutForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
