@@ -395,7 +395,21 @@
       <form id="checkoutForm">
         <input type="text" placeholder="Your name" required>
         <input type="email" placeholder="Email address" required>
-        <input type="text" placeholder="Delivery address" required>
+        <div class="addr-grid">
+          <select id="addrState" required>
+            <option value="">Select State</option>
+          </select>
+          <select id="addrDistrict" required disabled>
+            <option value="">Select District</option>
+          </select>
+        </div>
+
+        <div class="addr-grid">
+          <input id="addrCity" type="text" placeholder="City / Area" required>
+          <input id="addrPincode" type="text" placeholder="6-digit Pincode" maxlength="6" pattern="[0-9]{6}" required>
+        </div>
+
+        <input id="addrStreet" type="text" placeholder="House / Flat no., Street, Landmark" required>
 
         <label class="field-label" for="deliverySlot">
           Delivery slot
