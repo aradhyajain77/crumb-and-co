@@ -11,20 +11,22 @@ const COOKIES = [
 ];
 
 const WHEEL_PERKS = [
-  { label: "10% OFF", note: "10% off demo subtotal unlocked!", code: "CRUMB10", pct: 0.1 },
-  { label: "₹50 OFF", note: "₹50 off demo subtotal unlocked!", code: "CRUMB50", pct: 0, flat: 50 },
-  { label: "FREE WRAP", note: "Complimentary gift wrap perk saved!", code: "CRUMBWRAP", pct: 0 },
-  { label: "BOGO 50%", note: "50% off second box perk saved!", code: "CRUMBBOGO", pct: 0 },
-  { label: "WARM NOTE", note: "Fresh oven note added to your bag!", code: "", pct: 0 }
+  { label: "15% OFF", note: "15% off unlocked! Code copy karke bag mein apply karo.", code: "CRUMB15" },
+  { label: "FREE DELIVERY", note: "Free delivery unlocked! Code copy karke bag mein apply karo.", code: "CRUMBFREE" },
+  { label: "25% OFF", note: "25% off unlocked! Code copy karke bag mein apply karo.", code: "CRUMB25" },
+  { label: "BUY 1 GET 1", note: "Buy 1 Get 1 Free (min 2 items)! Code copy karke bag mein apply karo.", code: "CRUMBBOGO" },
+  { label: "TRY AGAIN", note: "Oops! Is baar koi offer nahi mila.", code: "" }
 ];
 
-const VALID_PROMOS = ["CRUMB10", "CRUMB50", "CRUMBWRAP", "CRUMBBOGO"];
+const VALID_PROMOS = ["CRUMB15", "CRUMBFREE", "CRUMB25", "CRUMBBOGO"];
+const MAX_SPINS = 3;
 
 const STORAGE_KEYS = {
   cart: "crumb_cart_v1",
   promo: "crumb_promo_v1",
   lastBag: "crumb_last_bag_v1",
-  orders: "crumb_orders_v1"
+  orders: "crumb_orders_v1",
+  spins: "crumb_spins_v1"
 };
 
 let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.cart) || "[]");
@@ -36,13 +38,19 @@ let selectedGiftFlavors = new Set(["Double Chocolate", "Strawberry Cream"]);
 let quizState = { base: "choco", texture: "soft", sweet: "balanced" };
 let latestOrderSnapshot = null;
 let wheelDeg = 0;
-let spinCount = 0;
+let spinCount = Number(localStorage.getItem(STORAGE_KEYS.spins) || 0);
 let isSpinning = false;
 
 const $ = (id) => document.getElementById(id);
 
 function formatINR(val) {
   return `₹${Math.max(0, Math.round(val))}`;
+}
+
+function getChanceText(left) {
+  if (left === 2) return "2 chances left";
+  if (left === 1) return "Last 1 chance left!";
+  return "No chances left";
 }
 
 function showToast(message, type = "success") {
@@ -133,11 +141,23 @@ function computeBill() {
   const delivery = subtotal === 0 ? 0 : subtotal >= 599 ? 0 : 49;
   let discount = 0;
 
-  if (subtotal > 0) {
-    if (activePromo === "CRUMB10") discount = subtotal * 0.1;
-    else if (activePromo === "CRUMB50") discount = Math.min(50, subtotal);
-    else if (activePromo === "CRUMBWRAP") discount = Math.min(39, delivery || 39);
-    else if (activePromo === "CRUMBBOGO" && cart.length >= 2) discount = subtotal * 0.15;
+  if (subtotal > 0 && activePromo) {
+    if (activePromo === "CRUMB15") {
+      discount = Math.round(subtotal * 0.15);
+    } else if (activePromo === "CRUMB25") {
+      discount = Math.round(subtotal * 0.25);
+    } else if (activePromo === "CRUMBFREE") {
+      discount = delivery;
+    } else if (activePromo === "CRUMBBOGO") {
+      const unitPrices = [];
+      cart.forEach((item) => {
+        for (let i = 0; i < item.qty; i++) unitPrices.push(item.price);
+      });
+      if (unitPrices.length >= 2) {
+        unitPrices.sort((a, b) => a - b);
+        discount = unitPrices[0]; // Sabse sasta 1 item FREE
+      }
+    }
   }
 
   const total = Math.max(0, subtotal + delivery - discount);
@@ -163,12 +183,12 @@ function renderBillUI() {
   const nudge = $("cartNudge");
   if (nudge) {
     if (bill.subtotal === 0) nudge.hidden = true;
-    else if (bill.subtotal < 599) {
-      nudge.hidden = false;
-      nudge.textContent = `Add ${formatINR(599 - bill.subtotal)} more for free delivery!`;
-    } else {
+    else if (activePromo === "CRUMBFREE" || bill.subtotal >= 599) {
       nudge.hidden = false;
       nudge.textContent = "Free delivery unlocked ♡";
+    } else {
+      nudge.hidden = false;
+      nudge.textContent = `Add ${formatINR(599 - bill.subtotal)} more for free delivery!`;
     }
   }
 
@@ -179,7 +199,6 @@ function renderBillUI() {
     container.innerHTML = `<p class="empty-cart">Your bag is waiting for cookies!</p>`;
     return;
   }
-
   const itemsHtml = cart.map((item, idx) => `
     <div class="cart-item">
       <img src="${item.img}" alt="${item.name}">
@@ -294,7 +313,8 @@ function initQuizAndWheel() {
   });
 
   const disc = $("wheelDisc");
-  if (disc && !disc.querySelector(".wheel-label")) {
+  if (disc) {
+    disc.querySelectorAll(".wheel-label").forEach((el) => el.remove());
     WHEEL_PERKS.forEach((p, idx) => {
       const lbl = document.createElement("div");
       lbl.className = `wheel-label wheel-label--${idx + 1}`;
@@ -303,10 +323,28 @@ function initQuizAndWheel() {
     });
   }
 
-  $("spinWheelBtn")?.addEventListener("click", () => {
+  const spinBtn = $("spinWheelBtn");
+  const outcome = $("wheelOutcome");
+
+  // Lock button immediately if 3 spins already used
+  if (spinCount >= MAX_SPINS && spinBtn) {
+    spinBtn.disabled = true;
+    spinBtn.textContent = "NO SPINS LEFT";
+    if (outcome && !outcome.textContent.trim()) {
+      outcome.textContent = "Aap apne 3 spins use kar chuke ho (No chances left).";
+    }
+  }
+
+  spinBtn?.addEventListener("click", () => {
     if (isSpinning || !disc) return;
+    if (spinCount >= MAX_SPINS) {
+      showToast("No chances left! Sirf 3 spins allowed hain.", "error");
+      spinBtn.disabled = true;
+      spinBtn.textContent = "NO SPINS LEFT";
+      return;
+    }
+
     isSpinning = true;
-    const spinBtn = $("spinWheelBtn");
     spinBtn.disabled = true;
     spinBtn.textContent = "SPINNING...";
     disc.classList.add("is-spinning");
@@ -319,30 +357,39 @@ function initQuizAndWheel() {
     setTimeout(() => {
       disc.classList.remove("is-spinning");
       spinCount += 1;
-      const outcome = $("wheelOutcome");
+      localStorage.setItem(STORAGE_KEYS.spins, String(spinCount));
+
+      const left = MAX_SPINS - spinCount;
+      const chanceText = getChanceText(left);
+
       if (outcome) {
         outcome.innerHTML = chosen.code
-          ? `Spin #${spinCount}: ${chosen.note}<br>
+          ? `Spin #${spinCount}: ${chosen.note} <strong>(${chanceText})</strong><br>
              <span class="promo-code-chip">
                Code: <strong>${chosen.code}</strong>
                <button type="button" class="copy-code-btn" data-copy="${chosen.code}">Copy</button>
              </span>`
-          : `Spin #${spinCount}: ${chosen.note}`;
+          : `Spin #${spinCount}: ${chosen.note} <strong>(${chanceText})</strong>`;
       }
+
       if (chosen.code) {
-        activePromo = chosen.code;
-        if ($("promoInput")) $("promoInput").value = chosen.code;
-        saveCartState();
-        renderBillUI();
-        showToast(`Unlocked ${chosen.code} & applied to your bag!`, "success");
+        showToast(`Code mila: ${chosen.code}! Copy karke bag mein Apply karo.`, "success");
+      } else {
+        showToast(`Try Again! ${chanceText}`, "error");
       }
-      spinBtn.disabled = false;
-      spinBtn.textContent = "SPIN AGAIN";
+
+      if (left <= 0) {
+        spinBtn.disabled = true;
+        spinBtn.textContent = "NO SPINS LEFT";
+      } else {
+        spinBtn.disabled = false;
+        spinBtn.textContent = "SPIN AGAIN";
+      }
+
       isSpinning = false;
     }, 2950);
   });
 }
-
 function initGiftBuilder() {
   const flavorsWrap = $("giftFlavors");
   const colorSel = $("giftColor");
@@ -409,8 +456,6 @@ function initGiftBuilder() {
   });
 }
 
-//last part
-
 function openDrawer() {
   $("cartDrawer")?.classList.add("active");
   $("cartOverlay")?.classList.add("active");
@@ -451,7 +496,7 @@ function renderOrderHistory() {
     <div class="bill-card__title">Recent Orders (Local)</div>
     ${orders.slice(0, 3).map((o) => `
       <div class="bill-row bill-row--muted">
-        <span>#${o.id} ·${o.slot}</span>
+        <span>#${o.id} · ${o.slot}</span>
         <strong>${formatINR(o.total)}</strong>
       </div>
     `).join("")}
@@ -475,12 +520,10 @@ document.addEventListener("click", async (e) => {
     try {
       await navigator.clipboard?.writeText(code);
       copyBtn.textContent = "Copied ✓";
-      if ($("promoInput")) $("promoInput").value = code;
-      showToast(`Code ${code} copied!`, "success");
+      showToast(`Code ${code} copied! Bag mein paste karke Apply karo.`, "success");
       setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
     } catch {
-      if ($("promoInput")) $("promoInput").value = code;
-      showToast(`Code ready in your bag: ${code}`, "success");
+      showToast(`Code: ${code} — bag mein type karke Apply karo.`, "success");
     }
     return;
   }
@@ -666,18 +709,32 @@ function initApp() {
   $("applyPromoBtn")?.addEventListener("click", () => {
     const code = ($("promoInput")?.value || "").trim().toUpperCase();
     if (!code) {
-      showToast("Enter a promo code first (try CRUMB10).", "error");
+      activePromo = "";
+      saveCartState();
+      renderBillUI();
+      showToast("Pehle koi promo code paste karo.", "error");
       return;
     }
-    activePromo = VALID_PROMOS.includes(code) ? code : "";
+    if (!VALID_PROMOS.includes(code)) {
+      activePromo = "";
+      saveCartState();
+      renderBillUI();
+      showToast("Invalid promo code! Wheel spin karke code lo.", "error");
+      return;
+    }
+    const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+    if (code === "CRUMBBOGO" && totalQty < 2) {
+      activePromo = code;
+      saveCartState();
+      renderBillUI();
+      showToast("CRUMBBOGO ke liye kam se kam 2 items add karo!", "error");
+      return;
+    }
+    activePromo = code;
     saveCartState();
     renderBillUI();
-    showToast(
-      activePromo ? `Applied ${activePromo} to your bag!` : "Invalid promo code. Try CRUMB10 or CRUMB50.",
-      activePromo ? "success" : "error"
-    );
+    showToast(`Applied ${activePromo} to your bag!`, "success");
   });
-
   $("checkoutBtn")?.addEventListener("click", () => {
     if (!cart.length) {
       showToast("Your bag is empty — add cookies first!", "error");
@@ -687,7 +744,7 @@ function initApp() {
     openModal("checkoutModal");
   });
 
- $("closeCheckout")?.addEventListener("click", () => closeModal("checkoutModal"));
+  $("closeCheckout")?.addEventListener("click", () => closeModal("checkoutModal"));
   $("closeCookieInfo")?.addEventListener("click", () => closeModal("cookieInfoModal"));
   $("closeReceipt")?.addEventListener("click", () => closeModal("receiptModal"));
   $("doneReceiptBtn")?.addEventListener("click", () => closeModal("receiptModal"));
@@ -705,39 +762,40 @@ function initApp() {
   };
   slotSelect?.addEventListener("change", syncSlotDate);
   syncSlotDate();
+
   const INDIA_LOCATIONS = {
-  "Uttar Pradesh": ["Firozabad", "Agra", "Lucknow", "Noida", "Ghaziabad", "Kanpur", "Varanasi", "Mathura"],
-  "Delhi": ["Central Delhi", "South Delhi", "North Delhi", "East Delhi", "West Delhi", "New Delhi"],
-  "Maharashtra": ["Mumbai", "Mumbai Suburban", "Pune", "Thane", "Nagpur"],
-  "Karnataka": ["Bengaluru Urban", "Mysuru", "Mangaluru"],
-  "Haryana": ["Gurugram", "Faridabad", "Panipat"],
-  "Rajasthan": ["Jaipur", "Udaipur", "Jodhpur"],
-  "Gujarat": ["Ahmedabad", "Surat", "Vadodara"],
-};
+    "Uttar Pradesh": ["Firozabad", "Agra", "Lucknow", "Noida", "Ghaziabad", "Kanpur", "Varanasi", "Mathura"],
+    "Delhi": ["Central Delhi", "South Delhi", "North Delhi", "East Delhi", "West Delhi", "New Delhi"],
+    "Maharashtra": ["Mumbai", "Mumbai Suburban", "Pune", "Thane", "Nagpur"],
+    "Karnataka": ["Bengaluru Urban", "Mysuru", "Mangaluru"],
+    "Haryana": ["Gurugram", "Faridabad", "Panipat"],
+    "Rajasthan": ["Jaipur", "Udaipur", "Jodhpur"],
+    "Gujarat": ["Ahmedabad", "Surat", "Vadodara"]
+  };
 
-const addrState = $("addrState");
-const addrDistrict = $("addrDistrict");
+  const addrState = $("addrState");
+  const addrDistrict = $("addrDistrict");
 
-if (addrState && addrDistrict) {
-  Object.keys(INDIA_LOCATIONS).forEach((st) => {
-    const opt = document.createElement("option");
-    opt.value = st;
-    opt.textContent = st;
-    addrState.appendChild(opt);
-  });
-
-  addrState.addEventListener("change", () => {
-    const districts = INDIA_LOCATIONS[addrState.value] || [];
-    addrDistrict.innerHTML = `<option value="">Select District</option>`;
-    districts.forEach((dist) => {
+  if (addrState && addrDistrict) {
+    Object.keys(INDIA_LOCATIONS).forEach((st) => {
       const opt = document.createElement("option");
-      opt.value = dist;
-      opt.textContent = dist;
-      addrDistrict.appendChild(opt);
+      opt.value = st;
+      opt.textContent = st;
+      addrState.appendChild(opt);
     });
-    addrDistrict.disabled = districts.length === 0;
-  });
-}
+
+    addrState.addEventListener("change", () => {
+      const districts = INDIA_LOCATIONS[addrState.value] || [];
+      addrDistrict.innerHTML = `<option value="">Select District</option>`;
+      districts.forEach((dist) => {
+        const opt = document.createElement("option");
+        opt.value = dist;
+        opt.textContent = dist;
+        addrDistrict.appendChild(opt);
+      });
+      addrDistrict.disabled = districts.length === 0;
+    });
+  }
 
   $("checkoutForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -769,7 +827,6 @@ if (addrState && addrDistrict) {
         <div class="bill-row bill-row--total"><span>Paid (Demo)</span><strong>${formatINR(bill.total)}</strong></div>
       `;
     }
-
     cart = [];
     activePromo = "";
     if ($("promoInput")) $("promoInput").value = "";
@@ -870,7 +927,6 @@ if (addrState && addrDistrict) {
 
 initApp();
 
-
 function initIntroOpener() {
   const opener = document.getElementById("introOpener");
   const openBtn = document.getElementById("openBakeryBtn");
@@ -885,7 +941,6 @@ function initIntroOpener() {
     return;
   }
 
-  // Create dreamy floating sparkles
   if (particles && !particles.children.length) {
     for (let i = 0; i < 28; i += 1) {
       const s = document.createElement("span");
@@ -900,7 +955,6 @@ function initIntroOpener() {
       particles.appendChild(s);
     }
   }
-
   let opened = false;
   document.body.classList.add("opener-locked");
 
@@ -909,10 +963,8 @@ function initIntroOpener() {
     opened = true;
     sessionStorage.setItem(seenKey, "1");
 
-    // Step 1: Soft content blur-up + silky cream-pink wash slides up
     opener.classList.add("is-washing");
 
-    // Step 2: Gently dissolve wash to reveal the main website from the top
     setTimeout(() => {
       window.scrollTo({ top: 0, behavior: "instant" });
       opener.classList.add("is-revealing");
@@ -924,5 +976,3 @@ function initIntroOpener() {
     }, 1550);
   });
 }
-
-initIntroOpener();
